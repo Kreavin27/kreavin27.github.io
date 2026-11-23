@@ -181,6 +181,11 @@ main{transition:filter .25s,opacity .25s}
 @keyframes od{50%{box-shadow:0 0 0 3px rgba(248,113,113,.3)}}
 .sl2{font-size:12px;font-weight:700;color:var(--mu);margin:6px 2px}
 .addrow{width:100%;border:1px dashed var(--line);background:none;color:var(--mu);border-radius:14px;padding:9px;font-weight:600;transition:background .2s,color .2s}.addrow:hover{background:var(--hov);color:var(--tx)}
+.tk[data-dd]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;cursor:grab}.tk.tkd{opacity:.35}.tkg{position:fixed;left:0;top:0;z-index:999;pointer-events:none;margin:0;box-shadow:0 18px 40px rgba(0,0,0,.5);cursor:grabbing}
+body.dnd,body.dnd *{cursor:grabbing!important}.kc.dov{outline:2px dashed var(--pk);outline-offset:-4px;background:rgba(227,178,220,.07)}
+.tlb{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 45%,transparent);margin-bottom:4px}
+.pcf i{width:8px;height:8px;border-radius:50%;background:var(--c);display:inline-block;margin-right:6px}.pcr{display:flex;gap:8px;align-items:center}.pcr select{flex:1;min-width:0}
+.fco{display:flex;flex-wrap:wrap;gap:8px}.fco button{width:30px;height:30px;border-radius:50%;border:0;cursor:pointer}.fco button.on{box-shadow:0 0 0 3px #110d12,0 0 0 5px var(--tx)}
 .kb{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:6px}
 .kc{background:var(--card0);border:1px solid var(--line);border-radius:20px;padding:14px;display:flex;flex-direction:column;max-height:calc(100vh - 300px)}
 .bd{border-radius:8px;padding:3px 10px;font-weight:700;font-size:12px}.bd.todo{background:rgba(248,113,113,.3)}.bd.prog{background:rgba(240,207,106,.3)}.bd.done{background:rgba(74,222,128,.3)}
@@ -566,7 +571,7 @@ const T={
 };
 const FIX=["video","design","motion","drum"],PALC=["#0f9d8a","#c026d3","#0284c7","#65a30d","#b45309","#be123c"],PAST=["#9ad8cc","#e6b0f0","#9fd0f0","#c5e08a","#f0c99a","#f0a6b8"],PAL={video:"#1f55f5",design:"#e5395f",motion:"#7a3cf0",drum:"#f26a1b",lain:"#0f9d8a"};
 function syncT(){Object.keys(T).filter(k=>k.startsWith("c_")).forEach(k=>delete T[k]);(db.cats||[]).forEach((c,i)=>{T["c_"+c.id]=[c.name,PAST[i%6],[["Jasa "+c.name,"paket"],["Revisi tambahan","revisi"]],"Pembayaran sesuai jatuh tempo yang disepakati.",PALC[i%6]]})}
-const ST={todo:"Antre",prog:"Dikerjakan",done:"Selesai"};
+const ST={todo:"To Do",prog:"Doing",done:"Done"};
 
 /* ---------- Data & penyimpanan ke file ---------- */
 const defaults=()=>({settings:{name:"",mail:"",tel:"",addr:"",bank:"",key:"",model:"gemini-2.5-flash",theme:"1",col:false},projects:[],invoices:[],income:[],cats:[],habits:{list:[],log:{}},kampus:{sem:"",courses:[],tasks:[]},events:[]});
@@ -959,7 +964,7 @@ function clk(){const e=$("#clk");if(!e)return;const z=TZ[S().tz]||TZ.WIB;e.inner
 function rollDay(){const n=iso(new Date());if(n!==hday){hday=n;if(view==="habit"||view==="dash")render()}}
 function tick(){clk();rollDay();document.querySelectorAll(".cdn").forEach(e=>{const ms=+e.dataset.t-Date.now(),k=e.closest(".tk");e.textContent=cdt(ms);if(k)k.classList.toggle("od",ms<=0)})}
 setInterval(tick,1000);
-function tkb(o){const od=o.st!=="done"&&o.t<=Date.now();return`<button class="tk ${o.st}${od?" od":""}" ${o.a}><span class="tl">${esc(o.sub)} · ${o.st==="done"?"Selesai":`<span class="cdn" data-t="${o.t}">${cdt(o.t-Date.now())}</span>`}</span><b>${esc(o.title)}</b>${o.nt?`<small class="tkn">${esc(o.nt)}</small>`:""}</button>`}
+function tkb(o){const od=o.st!=="done"&&o.t<=Date.now();return`<button class="tk ${o.st}${od?" od":""}" ${o.dd?`data-dd="${o.dd}"`:""} ${o.a}>${o.lb?`<span class="tlb" style="--c:${o.lb.c}">${esc(o.lb.n)}</span>`:""}<span class="tl">${esc(o.sub)} · ${o.st==="done"?"Selesai":`<span class="cdn" data-t="${o.t}">${cdt(o.t-Date.now())}</span>`}</span><b>${esc(o.title)}</b>${o.nt?`<small class="tkn">${esc(o.nt)}</small>`:""}</button>`}
 const kmpItems=()=>{const k=db.kampus;return k.tasks.filter(t=>t.status!=="done").map(t=>({st:t.status,t:dlm(t.deadline),sub:(k.courses.find(c=>c.id===t.cid)||{}).name||"Tanpa matkul",title:t.title,a:`data-act="opk" data-id="${t.id}"`}))};
 const projItems=()=>db.projects.filter(p=>p.status!=="done").map(p=>({st:p.status,t:dlm(p.deadline),sub:p.client||"Tanpa klien",title:p.title,a:`data-act="selp" data-id="${p.id}"`}));
 const secs=(L,ad)=>{const g=(s,l)=>{const a=L.filter(x=>x.st===s).sort((p,q)=>p.t-q.t);return a.length?`<div class="sl2">${l}</div>`+a.map(tkb).join(""):""};return(g("prog","Doing")+g("todo","To Do")||`<p class="mu">Tidak ada yang tertunda.</p>`)+`<button class="addrow" data-act="${ad[0]}">+ ${ad[1]}</button>`};
@@ -980,14 +985,16 @@ function vDash(){if(isM())return vDashM();
  <div class="c"><div class="ch"><h2 style="margin:0">Income</h2><div class="chips" style="margin:0"><button class="pl sm" data-act="hi" title="Tampilkan / sembunyikan angka">${ico(hideI?"eyeoff":"eye",16)}</button><button class="pl sm" data-go="inc">Lihat semua</button></div></div><div class="mini">${[...FIX,"lain"].map(k=>`<button class="mc" data-go="inc"><span class="ic" style="background:${tc(k)};width:26px;height:26px;font-size:12px">${tn(k)[0]}</span><br><b>${mi(iv(k))}</b><br><span class="mu">${tn(k)}</span></button>`).join("")}</div></div></div></div>`}
 /* ---------- Tugas Kampus ---------- */
 function vKmp(){const k=db.kampus,cn=id=>(k.courses.find(c=>c.id===id)||{}).name||"Tanpa matkul";
- const col=(s,l)=>{const a=k.tasks.filter(t=>t.status===s).sort((p,q)=>dlm(p.deadline)-dlm(q.deadline));return`<div class="kc"><div class="ch"><span class="bd ${s}">${l}</span><span class="mu">${a.length}</span></div><div class="sc">${a.map(t=>tkb({st:s,t:dlm(t.deadline),sub:cn(t.cid),title:t.title,nt:t.note,a:`data-act="opk" data-id="${t.id}"`})).join("")}<button class="addrow" data-act="addk" data-s="${s}">+ Tugas baru</button></div></div>`};
+ const col=(s,l)=>{const a=k.tasks.filter(t=>t.status===s).sort((p,q)=>dlm(p.deadline)-dlm(q.deadline));return`<div class="kc" data-dd="k" data-st="${s}"><div class="ch"><span class="bd ${s}">${l}</span><span class="mu">${a.length}</span></div><div class="sc">${a.map(t=>tkb({st:s,dd:"k",t:dlm(t.deadline),sub:cn(t.cid),title:t.title,nt:t.note,a:`data-act="opk" data-id="${t.id}"`})).join("")}<button class="addrow" data-act="addk" data-s="${s}">+ Tugas baru</button></div></div>`};
  return head()+`<div class="top"><div class="chips" style="margin:0">${k.courses.map(c=>`<span class="tag">${esc(c.name)} · ${esc(c.dosen||"-")}</span>`).join("")||`<span class="mu">Belum ada mata kuliah. Tambahkan lewat Kelola matkul.</span>`}</div><div class="chips" style="margin:0"><button class="pl sm" data-act="kc">Kelola matkul &amp; dosen</button><button class="pl on sm" data-act="addk" data-s="todo">+ Tugas baru</button></div></div><div class="kb">${col("todo","To Do")}${col("prog","Doing")}${col("done","Done")}</div>`}
 const KS=[["todo","To Do"],["prog","Doing"],["done","Done"]];
 function kForm(s){const k=db.kampus;openM(`<h2>Tugas baru</h2><label>Judul tugas</label><input id="k_t"><label>Mata kuliah</label><select id="k_c">${k.courses.map(c=>`<option value="${c.id}">${esc(c.name)} · ${esc(c.dosen||"-")}</option>`).join("")||"<option value=''>(Tambah matkul dulu)</option>"}</select><div class="r2"><div><label>Status</label><select id="k_s">${KS.map(x=>`<option value="${x[0]}"${x[0]===s?" selected":""}>${x[1]}</option>`).join("")}</select></div><div><label>Deadline</label><input type="datetime-local" id="k_d" value="${add(1)}T23:59"></div></div><label>Catatan / detail tugas</label><textarea id="k_n" style="min-height:90px" placeholder="mis. Bab 2 & 3, minimal 10 halaman, kumpul lewat LMS"></textarea><div class="chips" style="margin-top:14px"><button class="pl on" data-act="ksave">Simpan</button><button class="pl" data-act="close">Batal</button></div>`)}
 function kcForm(){const k=db.kampus;openM(`<h2>Matkul &amp; dosen</h2><label>Semester / keterangan</label><input data-ksem value="${esc(k.sem)}" placeholder="mis. Semester 4"><label>Daftar saat ini</label>${k.courses.map(c=>`<div class="row"><span><b>${esc(c.name)}</b><small>${esc(c.dosen||"-")}</small></span><button class="pl sm r" data-act="kdelc" data-id="${c.id}">Hapus</button></div>`).join("")||`<p class="mu">Belum ada.</p>`}<div class="r2"><div><label>Mata kuliah</label><input id="kc_m"></div><div><label>Dosen</label><input id="kc_d"></div></div><div class="chips" style="margin-top:12px"><button class="pl on" data-act="kadd">+ Tambah</button></div>`)}
-function openSp(id){kt=id;renderSp();requestAnimationFrame(()=>$("#spw").classList.add("open"))}
-function closeSp(){kt=null;$("#spw").classList.remove("open")}
-function renderSp(){const k=db.kampus,t=k.tasks.find(x=>x.id===kt);if(!t){closeSp();return}const c=k.courses.find(x=>x.id===t.cid);
+let spK="k",pt=null;
+function openSp(id){spK="k";kt=id;renderSp();requestAnimationFrame(()=>$("#spw").classList.add("open"))}
+function openPp(id){spK="p";pt=id;renderSp();requestAnimationFrame(()=>$("#spw").classList.add("open"))}
+function closeSp(){kt=null;pt=null;$("#spw").classList.remove("open")}
+function renderSp(){if(spK==="p")return renderPp();const k=db.kampus,t=k.tasks.find(x=>x.id===kt);if(!t){closeSp();return}const c=k.courses.find(x=>x.id===t.cid);
  $("#spn").innerHTML=`<button class="mx" data-act="spclose" title="Tutup">${ico("x",16)}</button><input class="spt" data-kf="title" value="${esc(t.title)}">
  <div class="prop"><span>Status</span><select data-kf="status">${KS.map(x=>`<option value="${x[0]}"${t.status===x[0]?" selected":""}>${x[1]}</option>`).join("")}</select></div>
  <div class="prop"><span>Deadline</span><input type="datetime-local" data-kf="deadline" value="${esc(t.deadline)}"></div>
@@ -1063,7 +1070,7 @@ function kcAgenda(){const a=kcd.slice(0,7)===TD.slice(0,7)?TD:kcd.slice(0,8)+"01
  return`${h||`<p class="mu">Tidak ada agenda.</p>`}<div style="text-align:center;margin-top:12px"><button class="pl sm" data-act="agmore">Tampilkan lebih banyak</button></div>`}
 function evOpen(k,ds){const e=evAll(ds,ds).find(x=>x.key===k);if(!e)return;
  if(e.src==="inv"){const i=db.invoices.find(x=>x.id===e.id);iq=i?i.no:"";ifld="no";imode="persis";ist="all";go("inv");return}
- if(e.src==="proj"){selP=e.id;go("proj");return}
+ if(e.src==="proj"){selP=e.id;go("proj");openPp(e.id);return}
  if(e.src==="kmp"){go("kmp");openSp(e.id);return}
  openM(`<h2>${esc(e.title)}</h2><p class="mu" style="margin-top:0">${Dd(ds).toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long",year:"numeric"})}<br>${tLbl(e)}${e.rep==="w"?" · setiap minggu"+(e.until?" sampai "+fd(e.until):""):""}${e.note?"<br>"+esc(e.note):""}</p>
  <label>Warna</label><div class="kc-cols">${EVC.map(c=>`<button style="background:${c}" class="${c===e.color?"on":""}" data-act="evrec" data-id="${e.id}" data-c="${c}" data-k="${e.key}" data-d="${ds}" title="Ganti warna"></button>`).join("")}</div>
@@ -1080,11 +1087,27 @@ function vCalOld(){return`${head()}<div class="two2"><div class="c"><div class="
 /* ---------- Gawean ---------- */
 const okU=u=>/^https?:\/\//i.test(u||"");
 function dlBox(p){const wa=p.delivery==="wa";return`<div style="margin:8px 0 12px"><span class="mu">Pengumpulan tugas</span><select data-pd="${p.id}" style="margin-top:4px"><option value="link"${wa?"":" selected"}>Link</option><option value="wa"${wa?" selected":""}>Kirim WhatsApp</option></select>${wa?`<div class="wa">✔ Dikirim langsung via WhatsApp</div>`:`<input data-pl="${p.id}" placeholder="Tempel link pengumpulan (https://...)" value="${esc(p.link)}" style="margin-top:6px">${okU(p.link)?`<a class="lk" href="${esc(p.link)}" target="_blank" rel="noopener">Buka link ↗</a>`:""}`}</div>`}
-function pDet(p){const t=T[p.type];return`<div class="c"><h2>${esc(p.title)}</h2><span class="tag">${t[0]}</span><span class="tag">${ST[p.status]}</span><p><span class="mu">Klien</span><br>${esc(p.client)}<br><span class="mu">Deadline</span><br>${fd(p.deadline)} · ${rel(dd(p.deadline))}<br><span class="mu">Nilai</span><br>${rp(p.price)}</p>
- <div style="margin:8px 0 12px"><span class="mu">Status</span><select data-ps="${p.id}" style="margin-top:4px">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${p.status===k?" selected":""}>${v}</option>`).join("")}</select></div>${dlBox(p)}<label>Catatan / detail kerjaan</label><textarea data-pn="${p.id}" style="min-height:110px" placeholder="Tulis detail kerjaannya di sini, tersimpan otomatis">${esc(p.note||"")}</textarea><div class="chips" style="margin-top:12px"><button class="pl sm on" data-act="p2i" data-id="${p.id}">Buat invoice</button><button class="pl sm" data-act="delp" data-id="${p.id}">Hapus</button></div></div>`}
-function vProj(){const p=db.projects.find(x=>x.id===selP)||db.projects[0];
- return`${head()}<div class="top"><span></span><button class="pl on" data-act="addp">+ Gawean baru</button></div><div class="two2"><div class="c">${db.projects.map(x=>`<button class="row" data-act="selp" data-id="${x.id}" style="${p&&p.id===x.id?"background:rgba(227,178,220,.1)":""}"><span class="ic" style="background:${T[x.type][1]}">${T[x.type][0][0]}</span><span><b>${esc(x.title)}</b><small>${esc(x.client)} · ${ST[x.status]} · ${x.delivery==="wa"?"WhatsApp":okU(x.link)?"Link terisi":"Link kosong"}</small>${x.note?`<small class="pnt">${esc(x.note)}</small>`:""}</span><span class="r">${rp(x.price)}<small>${rel(dd(x.deadline))}</small></span></button>`).join("")||`<p class="mu">Belum ada gawean. Tambah yang pertama.</p>`}</div><div>${p?pDet(p):""}</div></div>`}
-function pForm(){openM(`<h2>Gawean baru</h2><label>Judul</label><input id="f_t"><label>Klien</label><input id="f_c"><label>Jenis</label><select id="f_ty">${Object.entries(T).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select><div class="r2"><div><label>Deadline</label><input type="date" id="f_d" value="${add(7)}"></div><div><label>Nilai (Rp)</label><input class="mny" inputmode="numeric" id="f_p" placeholder="Rp 0"></div></div><label>Pengumpulan tugas</label><select id="f_dl"><option value="link">Link</option><option value="wa">Kirim WhatsApp</option></select><div id="f_lkw"><label>Link pengumpulan (isi manual)</label><input id="f_lk" placeholder="https://..."></div><label>Catatan / detail kerjaan</label><textarea id="f_n" style="min-height:90px" placeholder="mis. Durasi 60 detik, format 9:16, revisi 2x, aset dari klien di Drive"></textarea><div class="chips" style="margin-top:14px"><button class="pl on" data-act="savep">Simpan</button><button class="pl" data-act="close">Batal</button></div>`)}
+const PC=()=>db.pcats||(db.pcats=[]),pcOf=id=>PC().find(c=>c.id===id);
+const PCOL=["#f28b9b","#f0a46a","#f0cf6a","#9fd8c2","#a9c1ee","#c9a7f0","#e3b2dc","#4ade80","#7dd3fc","#9d939d"];let pFil="all",pcCol=PCOL[0];
+function renderPp(){const p=db.projects.find(x=>x.id===pt);if(!p){closeSp();return}
+ $("#spn").innerHTML=`<button class="mx" data-act="spclose" title="Tutup">${ico("x",16)}</button><input class="spt" data-pf="title" value="${esc(p.title)}">
+ <div class="prop"><span>Status</span><select data-pf="status">${KS.map(x=>`<option value="${x[0]}"${p.status===x[0]?" selected":""}>${x[1]}</option>`).join("")}</select></div>
+ <div class="prop"><span>Kategori</span><div class="pcr"><select data-pf="cat"><option value="">- tanpa kategori -</option>${PC().map(c=>`<option value="${c.id}"${p.cat===c.id?" selected":""}>${esc(c.n)}</option>`).join("")}</select><button class="pl sm" data-act="pcm">Kelola</button></div></div>
+ <div class="prop"><span>Deadline</span><input type="date" data-pf="deadline" value="${esc(p.deadline||"")}"></div>
+ <div class="prop"><span>Klien</span><input data-pf="client" value="${esc(p.client||"")}" placeholder="Nama klien"></div>
+ <div class="prop"><span>Jenis</span><select data-pf="type">${Object.entries(T).map(([k,v])=>`<option value="${k}"${p.type===k?" selected":""}>${v[0]}</option>`).join("")}</select></div>
+ <div class="prop"><span>Nilai</span><input class="mny" inputmode="numeric" data-pf="price" value="${p.price?fm(p.price):""}" placeholder="Rp 0"></div>
+ ${dlBox(p)}<label>Catatan / detail kerjaan</label><textarea data-pn="${p.id}" style="min-height:120px" placeholder="Tulis detail kerjaannya di sini, tersimpan otomatis">${esc(p.note||"")}</textarea>
+ <div class="chips" style="margin-top:14px"><button class="pl sm on" data-act="p2i" data-id="${p.id}">Buat invoice</button><button class="pl sm" data-act="delp" data-id="${p.id}">Hapus gawean</button><button class="pl on sm" data-act="spclose">Selesai</button></div>`;tl($("#spn"))}
+function pcForm(){pcCol=PCOL[PC().length%PCOL.length];openM(`<h2>Kategori gawean</h2><p class="mu" style="margin-top:0">Label penanda untuk tiap gawean, mis. Klien tetap, Urgent, Wedding, Konten sosmed.</p>
+ ${PC().map(c=>`<div class="row"><span class="tlb" style="--c:${c.c}">${esc(c.n)}</span><span class="mu" style="flex:1"></span><button class="pl sm r" data-act="pcdel" data-id="${c.id}">Hapus</button></div>`).join("")||`<p class="mu">Belum ada kategori.</p>`}
+ <label>Kategori baru</label><input id="pc_n" placeholder="mis. Urgent" autocomplete="off"><label>Warna</label><div class="fco">${PCOL.map(x=>`<button class="${x===pcCol?"on":""}" style="background:${x}" data-act="pcc" data-k="${x}"></button>`).join("")}</div>
+ <div class="chips" style="margin-top:14px"><button class="pl on" data-act="pcadd">+ Tambah</button><button class="pl" data-act="close">Tutup</button></div>`)}
+function vProj(){const cats=PC(),L=db.projects.filter(p=>pFil==="all"||(pFil==="none"?!p.cat||!pcOf(p.cat):p.cat===pFil));
+ const col=(s,l)=>{const a=L.filter(p=>p.status===s).sort((x,y)=>dlm(x.deadline||"9999-12-31")-dlm(y.deadline||"9999-12-31"));
+  return`<div class="kc" data-dd="p" data-st="${s}"><div class="ch"><span class="bd ${s}">${l}</span><span class="mu">${a.length}</span></div><div class="sc">${a.map(p=>{const c=pcOf(p.cat);return tkb({st:s,dd:"p",t:p.deadline?dlm(p.deadline):Infinity,sub:`${p.client||"Tanpa klien"} · ${(T[p.type]||T.lain||["Lainnya"])[0]}`,title:p.title,nt:p.note,lb:c?{n:c.n,c:c.c}:null,a:`data-act="selp" data-id="${p.id}"`})}).join("")}<button class="addrow" data-act="addp" data-s="${s}">+ Gawean baru</button></div></div>`};
+ return head()+`<div class="top"><div class="chips" style="margin:0"><button class="pl sm ${pFil==="all"?"on":""}" data-act="pfil" data-k="all">Semua</button>${cats.map(c=>`<button class="pl sm pcf ${pFil===c.id?"on":""}" data-act="pfil" data-k="${c.id}" style="--c:${c.c}"><i></i>${esc(c.n)}</button>`).join("")}${cats.length?`<button class="pl sm ${pFil==="none"?"on":""}" data-act="pfil" data-k="none">Tanpa kategori</button>`:""}</div><div class="chips" style="margin:0"><button class="pl sm" data-act="pcm">Kelola kategori</button><button class="pl on sm" data-act="addp" data-s="todo">+ Gawean baru</button></div></div><div class="kb">${col("todo","To Do")}${col("prog","Doing")}${col("done","Done")}</div>`}
+function pForm(st){openM(`<h2>Gawean baru</h2><label>Judul</label><input id="f_t"><label>Klien</label><input id="f_c"><div class="r2"><div><label>Status</label><select id="f_s">${KS.map(x=>`<option value="${x[0]}"${x[0]===(st||"todo")?" selected":""}>${x[1]}</option>`).join("")}</select></div><div><label>Kategori</label><select id="f_cat"><option value="">- tanpa -</option>${PC().map(c=>`<option value="${c.id}">${esc(c.n)}</option>`).join("")}</select></div></div><label>Jenis</label><select id="f_ty">${Object.entries(T).map(([k,v])=>`<option value="${k}">${v[0]}</option>`).join("")}</select><div class="r2"><div><label>Deadline</label><input type="date" id="f_d" value="${add(7)}"></div><div><label>Nilai (Rp)</label><input class="mny" inputmode="numeric" id="f_p" placeholder="Rp 0"></div></div><label>Pengumpulan tugas</label><select id="f_dl"><option value="link">Link</option><option value="wa">Kirim WhatsApp</option></select><div id="f_lkw"><label>Link pengumpulan (isi manual)</label><input id="f_lk" placeholder="https://..."></div><label>Catatan / detail kerjaan</label><textarea id="f_n" style="min-height:90px" placeholder="mis. Durasi 60 detik, format 9:16, revisi 2x, aset dari klien di Drive"></textarea><div class="chips" style="margin-top:14px"><button class="pl on" data-act="savep">Simpan</button><button class="pl" data-act="close">Batal</button></div>`)}
 
 /* ---------- Invoice ---------- */
 /* ---------- Keuangan (lihat bawah) ---------- */
@@ -1354,15 +1377,19 @@ document.addEventListener("click",e=>{
  else if(act==="cat")catForm();
  else if(act==="catadd"){const n=$("#cat_n").value.trim();if(!n)return;db.cats.push({id:uid(),name:n});save();syncT();catForm();render()}
  else if(act==="catdel"){const k="c_"+d.id;db.invoices.forEach(i=>{if(i.type===k)i.type="lain"});db.projects.forEach(p=>{if(p.type===k)p.type="lain"});db.income.forEach(x=>{if(x.type===k)x.type="lain"});if(ed&&ed.type===k)ed.type="lain";db.cats=db.cats.filter(c=>c.id!==d.id);save();syncT();catForm();render()}
- else if(act==="selp"){selP=d.id;go("proj")}
+ else if(act==="selp"){selP=d.id;if(view!=="proj")go("proj");openPp(d.id)}
  else if(act==="dt"){dtab=d.k;render()}
  else if(act==="rg"){rng=+d.n;render()}
- else if(act==="addp")pForm();
+ else if(act==="addp")pForm(d.s);
+ else if(act==="pfil"){pFil=d.k;render()}else if(act==="pcm")pcForm();
+ else if(act==="pcc"){pcCol=d.k;document.querySelectorAll(".fco button").forEach(x=>x.classList.toggle("on",x.dataset.k===pcCol))}
+ else if(act==="pcadd"){const n=($("#pc_n").value||"").trim();if(!n){$("#pc_n").focus();return}PC().push({id:"pc"+uid(),n,c:pcCol});save();pcForm();render();if(spOpen())renderSp()}
+ else if(act==="pcdel"){const c=pcOf(d.id);if(!c||!confirm(`Hapus kategori "${c.n}"? Gawean di kategori ini jadi tanpa kategori.`))return;db.pcats=PC().filter(x=>x.id!==d.id);db.projects.forEach(p=>{if(p.cat===d.id)p.cat=""});if(pFil===d.id)pFil="all";save();pcForm();render();if(spOpen())renderSp()}
  else if(act==="close")$("#md").innerHTML="";
- else if(act==="savep"){db.projects.push({id:uid(),title:$("#f_t").value||"Tanpa judul",client:$("#f_c").value,type:$("#f_ty").value,status:"todo",deadline:$("#f_d").value,price:nm($("#f_p").value),delivery:$("#f_dl").value,link:$("#f_lk").value.trim(),note:$("#f_n").value.trim()});save();$("#md").innerHTML="";render()}
+ else if(act==="savep"){db.projects.push({id:uid(),title:$("#f_t").value||"Tanpa judul",client:$("#f_c").value,type:$("#f_ty").value,status:$("#f_s").value||"todo",cat:$("#f_cat").value,deadline:$("#f_d").value,price:nm($("#f_p").value),delivery:$("#f_dl").value,link:$("#f_lk").value.trim(),note:$("#f_n").value.trim()});save();$("#md").innerHTML="";render()}
  else if(act==="cyc"){const p=pr(),k=Object.keys(ST);p.status=k[(k.indexOf(p.status)+1)%3];save();render()}
- else if(act==="delp"){db.projects=db.projects.filter(p=>p.id!==d.id);selP=null;save();render()}
- else if(act==="p2i"){const p=pr();newEd({type:p.type,client:p.client,items:[{d:p.title,q:1,u:"paket",p:p.price}]});go("new")}
+ else if(act==="delp"){if(!confirm("Hapus gawean ini?"))return;db.projects=db.projects.filter(p=>p.id!==d.id);selP=null;save();closeSp();render()}
+ else if(act==="p2i"){const p=pr();closeSp();newEd({type:p.type,client:p.client,items:[{d:p.title,q:1,u:"paket",p:p.price}]});go("new")}
  else if(act==="day"){cal.sel=d.d;if(view==="dash")go("cal");else render()}
  else if(act==="cm"){cal.m+=+d.n;if(cal.m<0){cal.m=11;cal.y--}if(cal.m>11){cal.m=0;cal.y++}render()}
  else if(act==="eye"){hide=!hide;render()}
@@ -1385,12 +1412,12 @@ document.addEventListener("click",e=>{
  else if(act==="rmdemo"){db.projects=db.projects.filter(x=>!x.demo);db.invoices=db.invoices.filter(x=>!x.demo);save();render()}
  else if(act==="reset"){if(confirm("Semua data (termasuk isi file data) akan dikosongkan. Lanjut?")){db={...defaults(),settings:db.settings};save();render()}}
 });
-document.addEventListener("input",e=>{const t=e.target;if(t.dataset.pl){const p=db.projects.find(x=>x.id===t.dataset.pl);if(p){p.link=t.value;save()}}});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.pf){const p=db.projects.find(x=>x.id===pt);if(p){const f=t.dataset.pf;p[f]=f==="price"?nm(t.value):t.value;save()}return}if(t.dataset.pl){const p=db.projects.find(x=>x.id===t.dataset.pl);if(p){p.link=t.value;save()}}});
 document.addEventListener("input",e=>{const t=e.target,kf=t.dataset.kf;if(t.dataset.pn){const p=db.projects.find(y=>y.id===t.dataset.pn);if(p){p.note=t.value;save()}return}if(kf){const x=db.kampus.tasks.find(y=>y.id===kt);if(x){x[kf]=t.value;save()}}else if("ksem" in t.dataset){db.kampus.sem=t.value;save()}});
 document.addEventListener("change",e=>{const t=e.target;if("hs" in t.dataset){hs=t.value;render()}});
-document.addEventListener("change",e=>{const t=e.target;if(t.dataset.ps){const p=db.projects.find(x=>x.id===t.dataset.ps);if(p){p.status=t.value;save();render()}}});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.pf&&(t.tagName==="SELECT"||t.type==="date")){render();renderSp();return}if(t.dataset.pf==="title"||t.dataset.pf==="client"){render();return}if(t.dataset.ps){const p=db.projects.find(x=>x.id===t.dataset.ps);if(p){p.status=t.value;save();render()}}});
 document.addEventListener("change",e=>{const t=e.target;if(t.dataset.kf){render();if(t.dataset.kf==="cid")renderSp()}else if("ksem" in t.dataset)render()});
-document.addEventListener("change",e=>{const t=e.target;if(t.id==="f_dl")$("#f_lkw").style.display=t.value==="link"?"":"none";else if(t.dataset.pd){const p=db.projects.find(x=>x.id===t.dataset.pd);if(p){p.delivery=t.value;save();render()}}});
+document.addEventListener("change",e=>{const t=e.target;if(t.id==="f_dl")$("#f_lkw").style.display=t.value==="link"?"":"none";else if(t.dataset.pd){const p=db.projects.find(x=>x.id===t.dataset.pd);if(p){p.delivery=t.value;save();render();if(spOpen()&&spK==="p")renderSp()}}});
 document.addEventListener("input",e=>{const t=e.target;
  if(t.dataset.s){S()[t.dataset.s]=t.value;save()}
  else if(t.dataset.f&&ed){const k=t.dataset.f;ed[k]=["disc","dp"].includes(k)?nm(t.value):k==="tax"?+t.value||0:t.value;if(t.dataset.re){const keep={...ed};newEd({type:ed.type,client:ed.client,co:ed.co,mail:ed.mail,ev:ed.ev,no:ed.no,tpl:ed.tpl,dIn:ed.dIn,dDue:ed.dDue,...(edId?{paid:keep.paid,paidAt:keep.paidAt}:{})});render()}else prev()}
@@ -1402,7 +1429,7 @@ document.addEventListener("input",e=>{const t=e.target;if(t.id==="iq"){iq=t.valu
 document.addEventListener("change",e=>{const t=e.target;if(t.id==="ifld"){ifld=t.value;$("#ilist").innerHTML=invList()}else if(t.id==="ef_ad"){$("#ef_tm").style.display=t.checked?"none":""}});
 if(KD&&KD.minimize)document.body.classList.add("kd");
 /* ---------- Pembaruan otomatis (HP / web) ---------- */
-const APPV="1.3.2";let upReady=false;
+const APPV="1.4.0";let upReady=false;
 function upReload(){uiSave();try{if(pend)wr()}catch(e){}setTimeout(()=>location.reload(),400)}
 function upToast(){if($("#upt"))return;const d=document.createElement("div");d.id="upt";d.innerHTML=`<span>Versi baru Kreavin siap.</span><button class="pl sm on" data-act="upnow">Muat sekarang</button>`;document.body.appendChild(d)}
 async function upCheck(manual){try{const r=await navigator.serviceWorker.getRegistration();if(r){await r.update();if(manual&&!upReady)setTimeout(()=>{if(!upReady)alert("Kreavin sudah versi terbaru ("+APPV+").")},2500)}}catch(e){if(manual)alert("Tidak bisa cek pembaruan. Periksa internet.")}}
@@ -1475,12 +1502,25 @@ let navPop=false;
 function uiSave(){try{localStorage.setItem(UIK,JSON.stringify({v:VIEWS.includes(view)?view:"inv",cv,kcd,t:Date.now()}))}catch(e){}}
 function pgAnim(dir){const m=$("#main");if(!m)return;m.classList.remove("pg-l","pg-r");void m.offsetWidth;m.classList.add(dir>0?"pg-l":"pg-r");setTimeout(()=>m.classList.remove("pg-l","pg-r"),320)}
 function hScroll(el){for(let x=el;x&&x!==document.body&&x.tagName!=="MAIN";x=x.parentElement){if(/^(INPUT|TEXTAREA|SELECT)$/.test(x.tagName))return "input";if(x.scrollWidth>x.clientWidth+4){const o=getComputedStyle(x).overflowX;if(o==="auto"||o==="scroll")return x}}return null}
+let lastDnd=0;
+(()=>{let d=null;const end=drop=>{if(!d)return;const x=d;d=null;clearTimeout(x.t);if(!x.on)return;lastDnd=Date.now();x.g&&x.g.remove();x.c.classList.remove("tkd");document.body.classList.remove("dnd");document.querySelectorAll(".kc.dov").forEach(z=>z.classList.remove("dov"));
+  if(!drop||!x.col)return;const st=x.col.dataset.st;const it=x.k==="p"?db.projects.find(p=>p.id===x.id):db.kampus.tasks.find(t=>t.id===x.id);if(it&&it.status!==st){it.status=st;save();render();if(spOpen())renderSp()}};
+ const start=()=>{d.on=true;const r=d.c.getBoundingClientRect();d.ox=d.x-r.left;d.oy=d.y-r.top;const g=d.c.cloneNode(true);g.classList.add("tkg");g.style.width=r.width+"px";document.body.appendChild(g);d.g=g;d.c.classList.add("tkd");document.body.classList.add("dnd");mv(d.x,d.y);try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}};
+ const mv=(x,y)=>{d.g.style.transform=`translate(${x-d.ox}px,${y-d.oy}px) rotate(2deg)`;d.g.style.visibility="hidden";const el=document.elementFromPoint(x,y);d.g.style.visibility="";const col=el&&el.closest(`.kc[data-dd="${d.k}"]`);
+  document.querySelectorAll(".kc.dov").forEach(z=>{if(z!==col)z.classList.remove("dov")});if(col)col.classList.add("dov");d.col=col;d.ly=y;
+  if(!d.as)d.as=setInterval(()=>{if(!d||!d.on)return;const m=document.querySelector("main"),H=innerHeight;if(d.ly<90)m.scrollBy(0,-12);else if(d.ly>H-90)m.scrollBy(0,12);const sc=d.col&&d.col.querySelector(".sc");if(sc){const r=sc.getBoundingClientRect();if(d.ly<r.top+40)sc.scrollTop-=10;else if(d.ly>r.bottom-40)sc.scrollTop+=10}},30)};
+ document.addEventListener("pointerdown",e=>{const c=e.target.closest&&e.target.closest(".tk[data-dd]");if(!c||e.button>0)return;d={c,id:c.dataset.id,k:c.dataset.dd,x:e.clientX,y:e.clientY,touch:e.pointerType!=="mouse",on:false};if(d.touch)d.t=setTimeout(()=>{if(d&&!d.on)start()},350)});
+ document.addEventListener("pointermove",e=>{if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y,dist=Math.hypot(dx,dy);if(!d.on){if(d.touch){if(dist>10){clearTimeout(d.t);d=null}}else if(dist>6)start();if(!d||!d.on)return}mv(e.clientX,e.clientY)});
+ document.addEventListener("touchmove",e=>{if(d&&d.on&&e.cancelable)e.preventDefault()},{passive:false});
+ document.addEventListener("pointerup",()=>{if(d&&d.as)clearInterval(d.as);end(true)});document.addEventListener("pointercancel",()=>{if(d&&d.as)clearInterval(d.as);end(false)});
+ document.addEventListener("contextmenu",e=>{if(d||Date.now()-lastDnd<600)if(e.target.closest&&e.target.closest(".tk[data-dd]"))e.preventDefault()});
+ document.addEventListener("click",e=>{if(Date.now()-lastDnd<250&&e.target.closest&&e.target.closest(".tk[data-dd],.kc")){e.stopPropagation();e.preventDefault()}},true)})();
 (()=>{let sx=0,sy=0,st=0,ok=false,sc=null;
  document.addEventListener("touchstart",e=>{ok=false;if(!isM()||lockOpen||e.touches.length>1)return;const t=e.target;
   if($("#md").innerHTML.trim()||$("#spw").classList.contains("open"))return;
   if(t.closest("#kcsw")||t.closest("#bn"))return;sc=hScroll(t);if(sc==="input")return;
   ok=true;sx=e.touches[0].clientX;sy=e.touches[0].clientY;st=Date.now()},{passive:true});
- document.addEventListener("touchend",e=>{if(!ok)return;ok=false;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
+ document.addEventListener("touchend",e=>{if(!ok)return;ok=false;if(Date.now()-lastDnd<600||document.body.classList.contains("dnd"))return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;
   if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.5||Date.now()-st>800)return;
   if(sc&&(dx>0?sc.scrollLeft>2:sc.scrollLeft+sc.clientWidth<sc.scrollWidth-2))return;
   if(sbOpen){if(dx<0)setSb(false);return}
