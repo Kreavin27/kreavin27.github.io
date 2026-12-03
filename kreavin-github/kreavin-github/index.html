@@ -133,7 +133,7 @@ th{color:var(--mu)}
 .a4cap{position:fixed;left:-10000px;top:0;width:794px}.a4cap .a4v{width:794px;height:1123px;aspect-ratio:auto;border-radius:0;box-shadow:none}
 .ksum{margin:12px 0 4px;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:grid;gap:6px}.ksum>div{display:flex;justify-content:space-between;gap:8px}.ksum .big{font-weight:800;font-size:15px;border-top:1px solid var(--line);padding-top:8px}
 .wa1{background:#1f8f4e!important;border-color:#25d366!important;color:#fff!important}.wa1 svg{vertical-align:-3px}.wide{width:100%;justify-content:center;margin-top:6px}
-.wast{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;font-size:13px;color:var(--mu)}.wast b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--tx);color:#141014;display:grid;place-items:center;font-size:12px}
+.wahow{font-size:12.5px;margin:6px 2px 14px;line-height:1.45}.wast{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;font-size:13px;color:var(--mu)}.wast b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--tx);color:#141014;display:grid;place-items:center;font-size:12px}
 @media print{@page{size:A4;margin:0}#pa .a4v{width:210mm;height:297mm}#pa .a4i{width:210mm;height:297mm;padding:12mm}.app,#boot,.modal{display:none!important}body{background:#fff}#pa{display:block}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 .wa{margin-top:8px;border:1px solid var(--line);background:var(--g1);border-radius:14px;padding:9px 13px;font-weight:700;font-size:12px}
@@ -665,7 +665,7 @@ async function gConnect(forcePick){if(!gcid()){gSetup();return}
   await gUse(f.id,f.name)}
  catch(e){alert("Google Drive: "+e.message)}}
 function gSetup(){openM(`<h2>Atur Google Drive</h2><p class="mu">Isi sekali saja (dari Google Cloud). Setelah tersimpan, ketuk Sambungkan Google Drive.</p><label>OAuth Client ID</label><input id="gc_c" value="${esc(gcid())}" placeholder="xxxx.apps.googleusercontent.com"><label>API key (Google Picker)</label><input id="gc_k" value="${esc(gkey())}"><label>Project number (App ID)</label><input id="gc_a" value="${esc(gapp())}"><p class="mu">Alamat aplikasi: <b>${esc(location.origin)}</b></p><div class="chips" style="margin-top:12px"><button class="pl on" data-act="gcsave">Simpan</button></div>`)}
-let lockMode="";async function restore(){try{await restore0()}catch(e){}restored=true;render();setTimeout(()=>notifyToday(false),2500);if(gPend){const a=gPend;gPend="";if(a.startsWith("err:")){if(a!=="err:access_denied")alert("Login Google gagal ("+a.slice(4)+"). Coba lagi.")}else if(stat!=="ok")gConnect(a==="pick")}}
+let lockMode="";async function restore(){try{await restore0()}catch(e){}restored=true;render();setTimeout(()=>notifyToday(false),2500);if(gPend){const a=gPend;gPend="";if(a.startsWith("err:")){if(a!=="err:access_denied")alert("Login Google gagal ("+a.slice(4)+"). Coba lagi.")}else{if(stat!=="ok")gConnect(a==="pick");if(a==="wa"){const w=lsG("kv_wapend");lsS("kv_wapend","");if(w)setTimeout(()=>{if(db.invoices.some(i=>i.id===w))waForm(w)},600)}}}}
 async function restore0(){if(!KD&&lsG("kv_mode")==="gdrive"){const g=jG("kv_gfile");if(gcid())loadGIS().catch(()=>{});if(g){fh=new GH(g.id,g.name);fname="Google Drive · "+g.name;stat=gOK()?"ok":"need";if(stat==="ok"){try{await ld(fh);loaded=true}catch(e){stat="need"}}}render();return}
  if(KD){try{const i=await KD.info();fh=new KH(i.name);fname=i.name;stat="ok";if(i.exists&&i.size>0)await ld(fh);else{pend=true;await wr()}loaded=true;save()}catch(e){stat="need"}render();return}
  if(!FSA)return;try{const h=await idb("get");if(!h)return;fh=h;fname=h.name;if(await h.queryPermission({mode:"readwrite"})==="granted"){stat="ok";await ld(h)}else stat="need"}catch(e){}render()}
@@ -1319,18 +1319,43 @@ function paper1(o){const t=T[o.type],c=calc(o),s=S();o=gv(o);
 const waNum=v=>{let d=String(v||"").replace(/\D/g,"");if(d.startsWith("0"))d="62"+d.slice(1);else if(d.startsWith("8"))d="62"+d;return d};
 const waBook=()=>db.waBook||(db.waBook={});
 function waMsg(o){const c=calc(o),s=S();return`Halo ${o.client||""},\n\nBerikut invoice ${o.no}${o.ev?` untuk ${o.ev}`:""} dari ${s.name||"kami"}.\n\nTotal tagihan: ${rp(c.due)}${+o.dp?` (setelah DP ${rp(o.dp)})`:""}\nJatuh tempo: ${fd(o.dDue)}${s.bank?`\n\nPembayaran ke:\n${s.bank}`:""}\n\nFile invoice saya lampirkan. Terima kasih 🙏`}
-function waForm(id){const o=db.invoices.find(i=>i.id===id);if(!o)return;const num=o.wa||waBook()[(o.client||"").trim().toLowerCase()]||"",mob=!!(navigator.canShare&&navigator.share);
+function waForm(id){const o=db.invoices.find(i=>i.id===id);if(!o)return;const num=o.wa||waBook()[(o.client||"").trim().toLowerCase()]||"",shr=waShr(),gd=gOK()||lsG("kv_gok")==="1";
+ const how=KD&&KD.waPdf?"PDF invoice disimpan &amp; <b>disalin</b>, lalu chat klien terbuka. Di chat WhatsApp tekan <b>Ctrl+V</b>, lalu <b>Enter</b>: PDF + pesan terkirim.":shr?"PDF invoice dibuat, lalu pilih <b>WhatsApp</b> → pilih chat klien. File PDF terkirim bersama pesannya.":"PDF invoice diunduh dan chat klien terbuka. Seret file PDF dari unduhan ke chat WhatsApp.";
  openM(`<h2>Kirim ke WhatsApp</h2><p class="mu" style="margin-top:0">${esc(o.no)} · ${esc(o.client)} · <b>${rp(calc(o).due)}</b></p>
  <label>Nomor WhatsApp klien</label><input id="wa_n" type="tel" inputmode="tel" autocomplete="off" value="${esc(num)}" placeholder="mis. 0812 3456 7890 atau +62…">
- <label>Pesan</label><textarea id="wa_m" style="min-height:170px">${esc(waMsg(o))}</textarea>
- <div class="wast"><b>1</b><span>Kirim pesan. WhatsApp terbuka langsung ke chat klien dengan pesan ini.</span></div>
- <button class="pl on wa1 wide" data-act="wago" data-id="${o.id}">${ico("wa",17)} Buka chat WhatsApp klien</button>
- <div class="wast"><b>2</b><span>${mob?"Lampirkan file invoice: ketuk tombol di bawah, pilih WhatsApp, lalu pilih chat klien.":"Lampirkan file invoice: simpan PDF-nya, lalu seret / lampirkan ke chat WhatsApp tadi."}</span></div>
- <button class="pl wide" data-act="wafile" data-id="${o.id}">${mob?"Bagikan file invoice (PDF)":"Simpan PDF invoice"}</button>
- <div class="chips" style="margin-top:12px"><button class="pl" data-act="close">Tutup</button></div>`)}
-function waGo(id){const o=db.invoices.find(i=>i.id===id);if(!o)return;const raw=$("#wa_n").value.trim(),n=waNum(raw);if(n.length<9){alert("Isi nomor WhatsApp klien dulu (minimal 9 angka).");$("#wa_n").focus();return}
- o.wa=raw;waBook()[(o.client||"").trim().toLowerCase()]=raw;save();const u=`https://wa.me/${n}?text=${encodeURIComponent($("#wa_m").value)}`;
- const w=window.open(u,"_blank");if(w){try{w.opener=null}catch(e){}}else if(!KD)location.href=u}
+ <label>Pesan</label><textarea id="wa_m" style="min-height:150px">${esc(waMsg(o))}</textarea>
+ <button class="pl on wa1 wide" data-act="wasend" data-id="${o.id}">${ico("wa",17)} Kirim PDF ke WhatsApp</button>
+ <p class="mu wahow">${how}</p>
+ ${KD?"":`<button class="pl wide" data-act="walink" data-id="${o.id}">${ico("wa",16)} Kirim langsung ke nomor (PDF via link)</button>
+ <p class="mu wahow">PDF diunggah ke Google Drive-mu (folder <b>Kreavin Invoice</b>), lalu chat nomor klien langsung terbuka dengan pesan + link PDF. Tinggal tekan kirim.${gd?"":" Perlu login Google sekali."}</p>`}
+ <p id="wa_s" class="mu" style="min-height:1em;font-weight:600"></p>
+ <div class="chips" style="margin-top:6px"><button class="pl" data-act="close">Tutup</button></div>`)}
+const waShr=()=>{try{return !!(navigator.canShare&&navigator.share&&navigator.canShare({files:[new File(["x"],"t.pdf",{type:"application/pdf"})]}))}catch(e){return false}};
+function waPre(id){const o=db.invoices.find(i=>i.id===id);if(!o)return null;const raw=$("#wa_n").value.trim(),n=waNum(raw);if(n.length<9){alert("Isi nomor WhatsApp klien dulu (minimal 9 angka).");$("#wa_n").focus();return null}
+ o.wa=raw;waBook()[(o.client||"").trim().toLowerCase()]=raw;save();return{o,n,msg:$("#wa_m").value}}
+const waSt=t=>{const e=$("#wa_s");if(e)e.textContent=t||""};
+const waBtn=(a,on)=>{const b=document.querySelector(`[data-act="${a}"]`);if(b)b.disabled=!!on};
+const waOpen=(u,w)=>{if(KD&&KD.open)return KD.open(u);if(w&&!w.closed){try{w.location.href=u;w.opener=null;return}catch(e){}}const x=window.open(u,"_blank");if(x){try{x.opener=null}catch(e){}}else if(gRedir())location.href=u;else{const e=$("#wa_s");if(e)e.innerHTML=`<a class="pl on wa1 wide" href="${esc(u)}" target="_blank" rel="noopener">Buka chat WhatsApp klien →</a>`}};
+async function waSend(id){const p=waPre(id);if(!p)return;const{o,n,msg}=p,pn=o.no.replace(/[\/\\:*?"<>|]/g,"-");waBtn("wasend",1);
+ try{if(KD&&KD.waPdf){waSt("Menyiapkan PDF…");a4print(o);const r=await KD.waPdf(pn);if(!r)return waSt("");KD.open(`https://wa.me/${n}?text=${encodeURIComponent(msg)}`);
+   waSt(r.copied?"PDF sudah disalin ✓ Di chat WhatsApp tekan Ctrl+V lalu Enter.":"PDF tersimpan di "+r.path+". Seret file itu ke chat WhatsApp.");return}
+  waSt("Menyiapkan PDF…");const f=await invPdf(o);
+  if(waShr()){waSt("Pilih WhatsApp, lalu pilih chat klien.");try{await navigator.clipboard.writeText(msg)}catch(e){}await navigator.share({files:[f],text:msg});waSt("Terkirim ke aplikasi tujuan ✓");return}
+  const a=document.createElement("a");a.href=URL.createObjectURL(f);a.download=f.name;a.click();waOpen(`https://wa.me/${n}?text=${encodeURIComponent(msg)}`);waSt("PDF diunduh ✓ Seret file "+f.name+" ke chat WhatsApp.")}
+ catch(e){if(e&&e.name==="AbortError")waSt("");else{waSt("");alert(e.message||"Gagal membuat PDF.")}}finally{waBtn("wasend",0)}}
+async function gFolder(){let id=lsG("kv_ginv");if(id){try{const m=await(await gf(`${GAPI}/files/${id}?fields=trashed`)).json();if(!m.trashed)return id}catch(e){if(e.name==="NotAllowedError")throw e}}
+ const r=await(await gf(`${GAPI}/files?fields=id`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({name:"Kreavin Invoice",mimeType:"application/vnd.google-apps.folder"})})).json();lsS("kv_ginv",r.id);return r.id}
+async function gUpPdf(f,old){if(old){try{await gf(`${GUP}/files/${old}?uploadType=media`,{method:"PATCH",headers:{"Content-Type":"application/pdf"},body:f});return old}catch(e){if(e.name==="NotAllowedError")throw e}}
+ const fd2=new FormData();fd2.append("metadata",new Blob([JSON.stringify({name:f.name,mimeType:"application/pdf",parents:[await gFolder()]})],{type:"application/json"}));fd2.append("file",f);
+ const r=await(await gf(`${GUP}/files?uploadType=multipart&fields=id`,{method:"POST",body:fd2})).json();
+ await gf(`${GAPI}/files/${r.id}/permissions`,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({role:"reader",type:"anyone"})});return r.id}
+async function waLink(id){const p=waPre(id);if(!p)return;const{o,n,msg}=p;
+ if(!gOK()){if(!confirm("Untuk kirim PDF lewat link, login Google dulu (sekali saja). Lanjut login?"))return;lsS("kv_wapend",o.id);try{await gAuth("","wa")}catch(e){alert(e.message);return}if(!gOK())return}
+ const w=gRedir()?null:window.open("about:blank","_blank");waBtn("walink",1);
+ try{waSt("Membuat PDF…");const f=await invPdf(o);waSt("Mengunggah ke Google Drive…");const fid=await gUpPdf(f,o.pdfId);o.pdfId=fid;save();
+  const L=`Invoice (PDF): https://drive.google.com/file/d/${fid}/view`,m2=/File invoice saya lampirkan\.?/.test(msg)?msg.replace(/File invoice saya lampirkan\.?\s*/,L+"\n\n"):msg+"\n\n"+L;
+  waSt("Membuka chat WhatsApp ✓");waOpen(`https://wa.me/${n}?text=${encodeURIComponent(m2)}`,w)}
+ catch(e){if(w)try{w.close()}catch(x){}waSt("");alert(e.name==="NotAllowedError"?"Sesi Google berakhir. Tekan tombolnya lagi untuk login ulang.":(e.message||"Gagal mengirim."));if(e.name==="NotAllowedError"){gtok=null}}finally{waBtn("walink",0)}}
 const lib=(u,g)=>window[g]?Promise.resolve():new Promise((res,rej)=>{const sc=document.createElement("script");sc.src=u;sc.onload=res;sc.onerror=()=>rej(new Error("Gagal memuat "+u.split("/").pop()+". Periksa internet."));document.head.appendChild(sc)});
 async function invPdf(o){await lib("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js","html2canvas");await lib("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js","jspdf");
  const h=document.createElement("div");h.className="a4cap";h.innerHTML=`<div class="a4v pr"><div class="a4i">${paper(o)}</div></div>`;document.body.appendChild(h);tl(h);a4fit(h);const v=h.querySelector(".a4v");h.querySelector(".a4i").style.transform="";
@@ -1456,7 +1481,7 @@ document.addEventListener("click",e=>{
  else if(act==="deli2"){ed.items.splice(+d.i,1);edDraw()}
  else if(act==="wa"){waForm(d.id)}
  else if(act==="waed"){if(!ed.client){alert("Isi nama klien dulu.");return}let id=edId;if(edId){const ix=db.invoices.findIndex(i=>i.id===edId);if(ix>=0)db.invoices[ix]={...db.invoices[ix],...JSON.parse(JSON.stringify(ed)),id:edId}}else{id=uid();db.invoices.push({id,...JSON.parse(JSON.stringify(ed)),paid:false})}save();ed=null;edId=null;go("inv");waForm(id)}
- else if(act==="wago"){waGo(d.id)}else if(act==="wafile"){waFile(d.id)}
+ else if(act==="wasend"){waSend(d.id)}else if(act==="walink"){waLink(d.id)}
  else if(act==="savei"){if(!ed.client){alert("Isi nama klien dulu.");return}if(edId){const ix=db.invoices.findIndex(i=>i.id===edId);if(ix>=0)db.invoices[ix]={...db.invoices[ix],...JSON.parse(JSON.stringify(ed)),id:edId}}else db.invoices.push({id:uid(),...JSON.parse(JSON.stringify(ed)),paid:false});save();ed=null;edId=null;go("inv")}
  else if(act==="printed")doPrint(ed);
  else if(act==="ecancel"){ed=null;const wasE=edId;edId=null;go(wasE?"inv":prevV&&prevV!=="new"?prevV:"dash")}
@@ -1482,7 +1507,7 @@ document.addEventListener("input",e=>{const t=e.target;if(t.id==="iq"){iq=t.valu
 document.addEventListener("change",e=>{const t=e.target;if(t.id==="ifld"){ifld=t.value;$("#ilist").innerHTML=invList()}else if(t.id==="ef_ad"){$("#ef_tm").style.display=t.checked?"none":""}});
 if(KD&&KD.minimize)document.body.classList.add("kd");
 /* ---------- Pembaruan otomatis (HP / web) ---------- */
-const APPV="1.5.0";let upReady=false;
+const APPV="1.6.0";let upReady=false;
 function upReload(){uiSave();try{if(pend)wr()}catch(e){}setTimeout(()=>location.reload(),400)}
 function upToast(){if($("#upt"))return;const d=document.createElement("div");d.id="upt";d.innerHTML=`<span>Versi baru Kreavin siap.</span><button class="pl sm on" data-act="upnow">Muat sekarang</button>`;document.body.appendChild(d)}
 async function upCheck(manual){try{const r=await navigator.serviceWorker.getRegistration();if(r){await r.update();if(manual&&!upReady)setTimeout(()=>{if(!upReady)alert("Kreavin sudah versi terbaru ("+APPV+").")},2500)}}catch(e){if(manual)alert("Tidak bisa cek pembaruan. Periksa internet.")}}
