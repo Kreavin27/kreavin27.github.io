@@ -748,7 +748,7 @@ body.tn .hd{padding:6px 0 0!important}
 @media(prefers-reduced-motion:reduce){.modal,.modal>div,.pz,main.ent .k19r{animation:none!important}body.tn #nvp,.nvm,#k19t{transition:none!important}.pl.hdx.hold{transition:background-size .65s linear}}
 /* ================= 1.10.0: tipografi & hirarki ================= */
 :root{--ff:"Plus Jakarta Sans","Segoe UI",system-ui,sans-serif;--t-xs:12px;--t-s:13px;--t-b:14px;--t-m:16px;--t-l:20px;--t-xl:40px}
-body{font-family:var(--ff);font-size:var(--t-b);line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:-.003em}
+body{font-family:var(--ff);font-size:var(--t-b);line-height:1.5;-webkit-font-smoothing:antialiased;letter-spacing:0;word-spacing:.05em}
 button,input,select,textarea{font-family:inherit}
 h1,h2,h3,b,strong{letter-spacing:-.01em}
 .c h2,.ch h2{font-size:var(--t-m);font-weight:700;line-height:1.3}
@@ -769,7 +769,7 @@ small{font-size:var(--t-xs)}
 .x-eye{border:0;background:none;color:var(--mu);cursor:pointer;padding:8px;margin:-8px;border-radius:10px}.x-eye:hover{color:var(--tx)}
 .x-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
 .x-3>div{background:var(--card0);padding:12px 14px;min-width:0}
-.x-3 small{display:flex;align-items:center;gap:6px;color:var(--mu);font-weight:600}.x-3 small i{width:8px;height:8px;border-radius:50%}
+.x-3 small{display:flex;align-items:center;gap:6px;color:var(--mu);font-weight:600}.x-3 small i{flex:none;width:8px;height:8px;border-radius:50%}
 .x-3 b{display:block;font-size:var(--t-m);font-weight:700;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-variant-numeric:tabular-nums}
 .x-dl{display:inline-block;font-size:var(--t-xs);font-weight:700;color:var(--mu)}.x-dl.ok{color:var(--gr)}.x-dl.bad{color:var(--rd)}
 .x-act{display:flex;align-items:center;gap:6px 16px;flex-wrap:wrap;margin-top:16px}
@@ -2085,7 +2085,7 @@ document.addEventListener("input",e=>{const t=e.target;if(t.id==="iq"){iq=t.valu
 document.addEventListener("change",e=>{const t=e.target;if(t.id==="ifld"){ifld=t.value;$("#ilist").innerHTML=invList()}else if(t.id==="ef_ad"){$("#ef_tm").style.display=t.checked?"none":""}});
 if(KD&&KD.minimize)document.body.classList.add("kd");
 /* ---------- Pembaruan otomatis (HP / web) ---------- */
-const APPV="1.10.0";let upReady=false;
+const APPV="1.10.1";let upReady=false;
 function upReload(){uiSave();try{if(pend)wr()}catch(e){}setTimeout(()=>{if(KD&&KD.applyUpdate)KD.applyUpdate();else location.reload()},400)}
 if(KD&&KD.onUpdate)KD.onUpdate(()=>{upReady=true;upToast()});
 function upToast(){if($("#upt"))return;const d=document.createElement("div");d.id="upt";d.innerHTML=`<span>Versi baru Kreavin siap.</span><button class="pl sm on" data-act="upnow">Muat sekarang</button>`;document.body.appendChild(d)}
@@ -2581,7 +2581,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
  const nxt=un.slice().sort((a,b)=>a.dDue<b.dDue?-1:1).slice(0,3);
  const bill=`<section class="c x-dc x-bill"><span class="x-lb">Belum terbayar</span><div class="x-big">${hd?"Rp ••••••":rp(tot)}</div>
   <p class="x-sub">${un.length?`${un.length} invoice${lt.length?` · <b class="lw">${lt.length} lewat jatuh tempo (${hd?"Rp ••••":rp(ltot)})</b>`:" · semua masih dalam tempo"}`:"Semua invoice sudah lunas."}</p>
-  ${nxt.length?`<div class="x-nx">${nxt.map(i=>`<button class="x-tx" data-act="invsh" data-sw="inv" data-id="${i.id}"><span class="ic" style="background:${tyOf(i)[1]}">${esc(tyOf(i)[0][0])}</span><span class="x-tn"><b>${esc(i.client||"-")}</b><small>${esc(i.no)} · ${rel(dd(i.dDue))}</small></span><b class="x-am">${hd?"Rp ••••":rp(calc(i).due)}</b></button>`).join("")}</div>`:""}
+  ${nxt.length?`<div class="x-nx">${nxt.map(i=>`<button class="x-tx" data-act="invsh" data-sw="inv" data-id="${i.id}"><span class="ic" style="background:${tyOf(i)[1]}">${esc(tyOf(i)[0][0])}</span><span class="x-tn"><b>${esc(i.client||"-")}</b><small>${rel(dd(i.dDue))} · ${esc(i.no)}</small></span><b class="x-am">${hd?"Rp ••••":rp(calc(i).due)}</b></button>`).join("")}</div>`:""}
   <div class="x-act"><button class="x-lk" data-go="inv">Semua invoice</button></div></section>`;
  const money=`<section class="c x-dc"><div class="x-hl"><span class="x-lb">Uang ${MF[now.getMonth()]}</span><button class="x-eye" data-act="hi" title="${hd?"Tampilkan angka":"Sembunyikan angka"}">${ico(hd?"eyeoff":"eye",18)}</button></div><div class="x-big">${hd?"Rp ••••••":(I-O-Sv<0?"−":"")+rp(Math.abs(I-O-Sv))}</div><p class="x-sub">Sisa setelah pengeluaran dan tabungan</p>
   <div class="x-3">${[["in",I],["out",O],["save",Sv]].map(([k,v])=>`<div><small><i style="background:${FK[k][1]}"></i>${FK[k][0]}</small><b>${hd?"Rp ••••":rp(v)}</b></div>`).join("")}</div><div class="x-act"><button class="x-lk" data-go="inc">Buka Keuangan</button></div></section>`;
